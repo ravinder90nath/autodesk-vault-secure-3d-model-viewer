@@ -1,4 +1,4 @@
-solid diamond_gem
+solid diamond
   facet normal  0.000  1.000  0.000
     outer loop
       vertex  0.0  1.0  0.0
@@ -111,4 +111,4 @@ solid diamond_gem
       vertex  0.0 -1.0  0.0
     endloop
   endfacet
-endsolid diamond_gem
+endsolid diamond
