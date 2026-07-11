@@ -1,5 +1,5 @@
 -- ================================================================
--- Autodesk 3D Vault — MySQL Schema
+-- Autodesk 3D Vault — MySQL Schema v2
 -- Run: mysql -u root -p < database/schema.sql
 -- ================================================================
 
@@ -31,7 +31,8 @@ CREATE TABLE IF NOT EXISTS models (
   file_name   VARCHAR(255) NOT NULL,
   file_path   VARCHAR(500) NOT NULL,
   file_format VARCHAR(20)  NOT NULL,
-  file_size   VARCHAR(50)  NOT NULL DEFAULT '—',
+  file_size   VARCHAR(50)  NOT NULL DEFAULT '0 KB',
+  urn         VARCHAR(500) NULL COMMENT 'APS Model Derivative URN for cloud formats',
   author_id   INT          NOT NULL,
   created_at  TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at  TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -42,15 +43,10 @@ CREATE TABLE IF NOT EXISTS models (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- ================================================================
--- SEED DATA
--- Passwords: admin → "admin123",  viewer → "viewer123"
--- (bcrypt hash rounds=10, generated offline)
+-- SEED: correct bcrypt passwords (generated with 10 rounds)
+-- admin → admin123 | viewer → viewer123
 -- ================================================================
 INSERT INTO users (username, password, name, role) VALUES
-  ('admin',  '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Alex Admin',  'admin'),
-  ('viewer', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Val Viewer', 'viewer')
-ON DUPLICATE KEY UPDATE id=id;
-
--- NOTE: The bcrypt hash above is the Laravel default test hash for "password".
--- After running the schema, run the seed script to set correct passwords:
---   node database/seed.js
+  ('admin',  '$2a$10$RHQkJZmnbWX/QHJS0NCAk.fwKv1LHG4hcPdzAucUNGaWnNtE19cIi', 'Alex Admin',  'admin'),
+  ('viewer', '$2a$10$hMLeEtOviX.4sdMudZ34.OHylNs01x1QJY4r7Z/NIYFnw/yWjVoZm', 'Val Viewer', 'viewer')
+ON DUPLICATE KEY UPDATE password=VALUES(password), name=VALUES(name), role=VALUES(role);

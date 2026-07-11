@@ -1,87 +1,110 @@
 import { useEffect, useRef } from 'react'
 import * as THREE from 'three'
 
-const BUILTINS = {
-  box:        () => new THREE.BoxGeometry(1.6, 1.6, 1.6),
-  sphere:     () => new THREE.SphereGeometry(1.3, 52, 52),
-  torus:      () => new THREE.TorusGeometry(1, .42, 24, 100),
-  cylinder:   () => new THREE.CylinderGeometry(.85, .85, 2.2, 36),
-  cone:       () => new THREE.ConeGeometry(1.1, 2.2, 36),
-  octahedron: () => new THREE.OctahedronGeometry(1.5),
-  torusknot:  () => new THREE.TorusKnotGeometry(.85, .3, 160, 22),
-}
-
-function buildGeometry(format) {
-  // For uploaded OBJ/STL files we just show a rotating sphere placeholder in cards
-  // (full render happens in the Autodesk Viewer)
-  if (BUILTINS[format]) return BUILTINS[format]()
-  return new THREE.SphereGeometry(1.2, 40, 40)
-}
-
 /**
- * ThreeCanvas — lightweight Three.js spinning preview.
- * Used ONLY in gallery cards (mini thumbnails).
- * @param {string}  color   - hex color accent (e.g. "#0696d7")
- * @param {string}  format  - file format / geometry key
- * @param {boolean} mini    - always true for cards
+ * ThreeCanvas — safe mini-preview for gallery cards only.
+ * Never crashes: uses .set() not Object.assign for THREE vectors.
  */
-export default function ThreeCanvas({ color = '#0696d7', format = 'sphere' }) {
-  const mountRef = useRef()
+
+function buildGeo(format) {
+  const f = (format || 'obj').toLowerCase()
+  if (f === 'obj') return new THREE.TorusKnotGeometry(0.75, 0.28, 100, 16)
+  if (f === 'stl') return new THREE.OctahedronGeometry(1.3)
+  if (f === 'f3d') return new THREE.SphereGeometry(1.2, 40, 40)
+  if (f === 'rvt') return new THREE.BoxGeometry(1.5, 1.5, 1.5)
+  if (f === 'dwg') return new THREE.CylinderGeometry(0.8, 0.8, 2, 32)
+  if (f === 'zip') return new THREE.ConeGeometry(1.1, 2.2, 32)
+  return new THREE.SphereGeometry(1.2, 36, 36)
+}
+
+export default function ThreeCanvas({ color = '#0696d7', format = 'obj' }) {
+  const ref = useRef()
 
   useEffect(() => {
-    const el = mountRef.current
+    const el = ref.current
     if (!el) return
-    const W = el.clientWidth  || 220
+
+    const W = el.clientWidth  || 240
     const H = el.clientHeight || 160
 
-    const scene    = new THREE.Scene()
-    scene.background = new THREE.Color(0x0d1a2a)
+    // Scene
+    const scene = new THREE.Scene()
+    scene.background = new THREE.Color(0x0c1520)
 
-    const cam = new THREE.PerspectiveCamera(50, W / H, .01, 200)
-    cam.position.set(0, .9, 3.8)
+    // Camera
+    const cam = new THREE.PerspectiveCamera(48, W / H, 0.01, 200)
+    cam.position.set(0, 0.9, 4)
 
+    // Renderer
     const renderer = new THREE.WebGLRenderer({ antialias: true })
     renderer.setSize(W, H)
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
     el.appendChild(renderer.domElement)
 
-    const hexCol = parseInt(color.replace('#', ''), 16)
+    // Lights — use .set() NOT Object.assign()
+    const hexCol = parseInt((color || '#0696d7').replace('#', ''), 16)
 
-    scene.add(new THREE.AmbientLight(0x182840, 2.5))
-    const key = new THREE.DirectionalLight(0x0696d7, 2)
-    key.position.set(4, 7, 5); scene.add(key)
-    scene.add(Object.assign(new THREE.DirectionalLight(0x003060, .8), { position: new THREE.Vector3(-5, 2, -5) }))
-    scene.add(Object.assign(new THREE.PointLight(hexCol, 3.5, 16), { position: new THREE.Vector3(0, -4, -5) }))
+    const ambient = new THREE.AmbientLight(0x182840, 2.8)
+    scene.add(ambient)
 
-    const geo  = buildGeometry(format)
+    const keyLight = new THREE.DirectionalLight(0x0696d7, 2)
+    keyLight.position.set(4, 7, 5)   // ✅ .set() not Object.assign
+    scene.add(keyLight)
+
+    const fillLight = new THREE.DirectionalLight(0x003060, 0.8)
+    fillLight.position.set(-5, 2, -5)  // ✅ .set()
+    scene.add(fillLight)
+
+    const rimLight = new THREE.PointLight(hexCol, 3.5, 16)
+    rimLight.position.set(0, -4, -5)   // ✅ .set()
+    scene.add(rimLight)
+
+    // Geometry
+    const geo = buildGeo(format)
     geo.computeBoundingBox()
-    const bb = geo.boundingBox, c = new THREE.Vector3(), s = new THREE.Vector3()
-    bb.getCenter(c); bb.getSize(s)
-    const sc = 2.6 / Math.max(s.x, s.y, s.z)
-    geo.translate(-c.x, -c.y, -c.z)
+    const bb  = geo.boundingBox
+    const ctr = new THREE.Vector3()
+    const sz  = new THREE.Vector3()
+    bb.getCenter(ctr)
+    bb.getSize(sz)
+    const sc = 2.4 / (Math.max(sz.x, sz.y, sz.z) || 1)
+    geo.translate(-ctr.x, -ctr.y, -ctr.z)
 
-    const mesh = new THREE.Mesh(geo, new THREE.MeshPhongMaterial({
-      color: hexCol, emissive: new THREE.Color(hexCol).multiplyScalar(.07),
-      specular: 0x80d0ff, shininess: 90,
-    }))
-    mesh.scale.setScalar(sc); scene.add(mesh)
+    const mesh = new THREE.Mesh(
+      geo,
+      new THREE.MeshPhongMaterial({
+        color:    hexCol,
+        emissive: new THREE.Color(hexCol).multiplyScalar(0.08),
+        specular: new THREE.Color(0x80d0ff),
+        shininess: 90,
+      })
+    )
+    mesh.scale.setScalar(sc)
+    scene.add(mesh)
 
-    const wire = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({
-      color: hexCol, wireframe: true, transparent: true, opacity: .07,
-    }))
-    wire.scale.setScalar(sc * 1.005); scene.add(wire)
+    const wire = new THREE.Mesh(
+      geo,
+      new THREE.MeshBasicMaterial({ color: hexCol, wireframe: true, transparent: true, opacity: 0.07 })
+    )
+    wire.scale.setScalar(sc * 1.005)
+    scene.add(wire)
 
+    // Render loop
     let raf
     const tick = () => {
       raf = requestAnimationFrame(tick)
-      mesh.rotation.y += .009; wire.rotation.y += .009
+      mesh.rotation.y += 0.01
+      wire.rotation.y += 0.01
       renderer.render(scene, cam)
     }
     tick()
 
+    // Resize
     const onResize = () => {
       const w = el.clientWidth, h = el.clientHeight
-      cam.aspect = w / h; cam.updateProjectionMatrix(); renderer.setSize(w, h)
+      cam.aspect = w / h
+      cam.updateProjectionMatrix()
+      renderer.setSize(w, h)
     }
     window.addEventListener('resize', onResize)
 
@@ -93,5 +116,5 @@ export default function ThreeCanvas({ color = '#0696d7', format = 'sphere' }) {
     }
   }, [color, format])
 
-  return <div ref={mountRef} style={{ width: '100%', height: '100%' }} />
+  return <div ref={ref} style={{ width: '100%', height: '100%' }} />
 }
