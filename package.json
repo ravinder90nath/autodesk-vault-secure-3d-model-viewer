@@ -1,7 +1,6 @@
 {
   "name": "autodesk-3d-vault",
-  "version": "1.0.0",
-  "description": "Autodesk APS Secure 3D Model Vault – Role-based React application",
+  "version": "2.0.0",
   "private": true,
   "scripts": {
     "dev": "vite",

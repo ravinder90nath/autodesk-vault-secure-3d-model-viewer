@@ -1,0 +1,44 @@
+solid pyramid
+  facet normal  0.000  -1.000  0.000
+    outer loop
+      vertex -1.0  0.0 -1.0
+      vertex  1.0  0.0 -1.0
+      vertex  1.0  0.0  1.0
+    endloop
+  endfacet
+  facet normal  0.000  -1.000  0.000
+    outer loop
+      vertex -1.0  0.0 -1.0
+      vertex  1.0  0.0  1.0
+      vertex -1.0  0.0  1.0
+    endloop
+  endfacet
+  facet normal  0.000  0.447  -0.894
+    outer loop
+      vertex -1.0  0.0 -1.0
+      vertex  1.0  0.0 -1.0
+      vertex  0.0  2.0  0.0
+    endloop
+  endfacet
+  facet normal  0.894  0.447  0.000
+    outer loop
+      vertex  1.0  0.0 -1.0
+      vertex  1.0  0.0  1.0
+      vertex  0.0  2.0  0.0
+    endloop
+  endfacet
+  facet normal  0.000  0.447  0.894
+    outer loop
+      vertex  1.0  0.0  1.0
+      vertex -1.0  0.0  1.0
+      vertex  0.0  2.0  0.0
+    endloop
+  endfacet
+  facet normal  -0.894  0.447  0.000
+    outer loop
+      vertex -1.0  0.0  1.0
+      vertex -1.0  0.0 -1.0
+      vertex  0.0  2.0  0.0
+    endloop
+  endfacet
+endsolid pyramid
