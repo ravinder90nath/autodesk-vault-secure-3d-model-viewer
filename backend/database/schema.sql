@@ -47,6 +47,6 @@ CREATE TABLE IF NOT EXISTS models (
 -- admin → admin123 | viewer → viewer123
 -- ================================================================
 INSERT INTO users (username, password, name, role) VALUES
-  ('admin',  '$2a$10$RHQkJZmnbWX/QHJS0NCAk.fwKv1LHG4hcPdzAucUNGaWnNtE19cIi', 'Alex Admin',  'admin'),
-  ('viewer', '$2a$10$hMLeEtOviX.4sdMudZ34.OHylNs01x1QJY4r7Z/NIYFnw/yWjVoZm', 'Val Viewer', 'viewer')
+  ('admin',  '$2a$10$RHQkJZmnbWX/QHJS0NCAk.fwKv1LHG4hcPdzAucUNGaWnNtE19cIi', 'Ravinder Nath',  'admin'),
+  ('viewer', '$2a$10$hMLeEtOviX.4sdMudZ34.OHylNs01x1QJY4r7Z/NIYFnw/yWjVoZm', 'Ravi', 'viewer')
 ON DUPLICATE KEY UPDATE password=VALUES(password), name=VALUES(name), role=VALUES(role);

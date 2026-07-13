@@ -1,31 +1,29 @@
 import { useState, useEffect } from 'react'
 import { AuthProvider, useAuth } from './context/AuthContext'
-import LoginPage  from './components/Auth/LoginPage'
-import Navbar     from './components/Layout/Navbar'
+import { ThemeProvider, useTheme } from './context/ThemeContext'
+import LoginPage   from './components/Auth/LoginPage'
+import Navbar      from './components/Layout/Navbar'
 import GalleryPage from './components/Gallery/GalleryPage'
-import AdminDash  from './components/Admin/AdminDash'
-import ViewerPage from './components/Viewer/ViewerPage'
+import AdminDash   from './components/Admin/AdminDash'
+import ViewerPage  from './components/Viewer/ViewerPage'
 
-/* ── Inner shell (needs auth context) ── */
 function AppShell() {
-  const { user, ready } = useAuth()
-  const [page,        setPage]        = useState(null)
-  const [activeModel, setActiveModel] = useState(null)
+  const { user, ready }                 = useAuth()
+  const { isDark }                      = useTheme()
+  const [page,        setPage]          = useState(null)
+  const [activeModel, setActiveModel]   = useState(null)
 
-  // Set default page after login
   useEffect(() => {
-    if (user) {
-      // Viewer role always lands on gallery; admin lands on dashboard
-      setPage(user.role === 'admin' ? 'admin' : 'gallery')
-    }
+    if (user) setPage(user.role === 'admin' ? 'admin' : 'gallery')
   }, [user])
 
-  // ── Splash (session restore in progress) ──
+  /* Splash */
   if (!ready) {
     return (
       <div style={{
         minHeight: '100vh', display: 'flex', flexDirection: 'column',
-        alignItems: 'center', justifyContent: 'center', background: 'var(--bg0)', gap: 20,
+        alignItems: 'center', justifyContent: 'center',
+        background: 'var(--bg0)', gap: 20,
       }}>
         <div style={{ position: 'relative', width: 52, height: 52 }}>
           <div style={{ position: 'absolute', inset: 0, border: '2.5px solid var(--bd)', borderTopColor: 'var(--aps)', borderRadius: '50%', animation: 'spin .9s linear infinite' }} />
@@ -36,35 +34,33 @@ function AppShell() {
     )
   }
 
-  // ── Not authenticated → Login ──
   if (!user) return <LoginPage />
 
-  // ── Navigation helpers ──
-  const openViewer  = (model) => { setActiveModel(model); setPage('viewer') }
-  const closeViewer = ()      => { setActiveModel(null);  setPage(user.role === 'admin' ? 'admin' : 'gallery') }
-  const navigate    = (p)     => { setActiveModel(null);  setPage(p) }
+  const openViewer  = (m) => { setActiveModel(m);    setPage('viewer')  }
+  const closeViewer = ()  => { setActiveModel(null); setPage(user.role === 'admin' ? 'admin' : 'gallery') }
+  const navigate    = (p) => { setActiveModel(null); setPage(p) }
 
-  // ── Authenticated shell ──
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', background: 'var(--bg0)' }}>
-      {/* Sticky top navbar */}
+    <div style={{
+      minHeight: '100vh', display: 'flex', flexDirection: 'column',
+      background: 'var(--bg0)',
+    }}>
       <Navbar page={page} navigate={navigate} />
-
-      {/* Page content */}
-      <main style={{ flex: 1, overflowY: 'auto' }}>
-        {page === 'viewer'  && activeModel              && <ViewerPage  model={activeModel} onBack={closeViewer} />}
-        {page === 'gallery'                             && <GalleryPage onView={openViewer} />}
-        {page === 'admin'   && user.role === 'admin'    && <AdminDash   onView={openViewer} />}
+      <main style={{ flex: 1, overflowY: 'auto', background: 'var(--bg0)' }}>
+        {page === 'viewer'  && activeModel            && <ViewerPage  model={activeModel} onBack={closeViewer} />}
+        {page === 'gallery'                           && <GalleryPage onView={openViewer} />}
+        {page === 'admin'   && user.role === 'admin'  && <AdminDash   onView={openViewer} />}
       </main>
     </div>
   )
 }
 
-/* ── Root export ── */
 export default function App() {
   return (
-    <AuthProvider>
-      <AppShell />
-    </AuthProvider>
+    <ThemeProvider>
+      <AuthProvider>
+        <AppShell />
+      </AuthProvider>
+    </ThemeProvider>
   )
 }

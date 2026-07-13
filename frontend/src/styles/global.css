@@ -1,8 +1,11 @@
 /* ── Reset ── */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-/* ── Design tokens ── */
-:root {
+/* ════════════════════════════════════════
+   DARK THEME  (default)
+════════════════════════════════════════ */
+:root,
+[data-theme="dark"] {
   --aps:    #0696d7;
   --aps-d:  #0576b0;
   --aps-g:  rgba(6, 150, 215, .22);
@@ -12,24 +15,86 @@
   --warn:   #f59e0b;
   --red:    #ef4444;
 
-  --bg0: #08111f;
-  --bg1: #0c1826;
-  --bg2: #101e30;
-  --bg3: #152438;
-  --bg4: #1c2f48;
+  /* Backgrounds */
+  --bg0:  #08111f;
+  --bg1:  #0c1826;
+  --bg2:  #101e30;
+  --bg3:  #152438;
+  --bg4:  #1c2f48;
 
-  --bd:  #1e3550;
-  --bd2: #284d70;
+  /* Borders */
+  --bd:   #1e3550;
+  --bd2:  #284d70;
 
-  --t1: #ddeeff;
-  --t2: #6b9ec4;
-  --t3: #2d5070;
+  /* Text */
+  --t1:   #ddeeff;
+  --t2:   #6b9ec4;
+  --t3:   #2d5070;
 
-  --r:  8px;
-  --sh: 0 20px 50px rgba(0,0,0,.6);
+  /* Shadows / misc */
+  --r:    8px;
+  --sh:   0 20px 50px rgba(0,0,0,.6);
+  --sh2:  0 4px 16px rgba(0,0,0,.4);
+
+  /* Input / card surfaces */
+  --input-bg:   #152438;
+  --card-bg:    #101e30;
+  --panel-bg:   #0c1826;
+  --overlay:    rgba(0,0,0,.65);
+
+  /* Theme-toggle icon */
+  --toggle-icon: '☀️';
+  --toggle-label: 'Light Mode';
 }
 
-/* ── Base ── */
+/* ════════════════════════════════════════
+   LIGHT THEME
+════════════════════════════════════════ */
+[data-theme="light"] {
+  --aps:    #0576b0;
+  --aps-d:  #0460a0;
+  --aps-g:  rgba(5, 118, 176, .18);
+  --teal:   #008f82;
+  --purple: #6d3fc6;
+  --green:  #16a34a;
+  --warn:   #d97706;
+  --red:    #dc2626;
+
+  /* Backgrounds — clean whites and soft greys */
+  --bg0:  #f0f4f8;
+  --bg1:  #e8edf4;
+  --bg2:  #ffffff;
+  --bg3:  #f4f7fb;
+  --bg4:  #eaeff6;
+
+  /* Borders */
+  --bd:   #c8d8ea;
+  --bd2:  #a8c0d8;
+
+  /* Text — dark on light */
+  --t1:   #0d1f3c;
+  --t2:   #2a5070;
+  --t3:   #6a90b0;
+
+  /* Shadows / misc */
+  --r:    8px;
+  --sh:   0 20px 50px rgba(0,0,0,.12);
+  --sh2:  0 4px 16px rgba(0,0,0,.08);
+
+  /* Input / card surfaces */
+  --input-bg:   #ffffff;
+  --card-bg:    #ffffff;
+  --panel-bg:   #f4f7fb;
+  --overlay:    rgba(0,0,0,.45);
+
+  /* Theme-toggle icon */
+  --toggle-icon: '🌙';
+  --toggle-label: 'Dark Mode';
+}
+
+/* ════════════════════════════════════════
+   BASE
+════════════════════════════════════════ */
 html, body {
   background: var(--bg0);
   color: var(--t1);
@@ -37,6 +102,7 @@ html, body {
   font-size: 14px;
   min-height: 100vh;
   overflow-x: hidden;
+  transition: background 0.25s ease, color 0.25s ease;
 }
 
 /* ── Scrollbar ── */
@@ -44,7 +110,25 @@ html, body {
 ::-webkit-scrollbar-track  { background: var(--bg0); }
 ::-webkit-scrollbar-thumb  { background: var(--aps); border-radius: 3px; }
 
-/* ── Animations ── */
+/* ── Smooth transition for all themed elements ── */
+*,
+*::before,
+*::after {
+  transition:
+    background-color 0.25s ease,
+    border-color     0.25s ease,
+    color            0.2s  ease,
+    box-shadow       0.25s ease;
+}
+/* Don't animate transforms / opacity (breaks animations) */
+*[style*="animation"],
+canvas {
+  transition: none !important;
+}
+
+/* ════════════════════════════════════════
+   ANIMATIONS
+════════════════════════════════════════ */
 @keyframes fadeUp {
   from { opacity: 0; transform: translateY(12px); }
   to   { opacity: 1; transform: translateY(0); }
@@ -54,7 +138,7 @@ html, body {
 }
 @keyframes pulse {
   0%, 100% { opacity: .35; }
-  50%       { opacity: 1;   }
+  50%       { opacity: 1; }
 }
 @keyframes glow {
   0%, 100% { box-shadow: 0 0 14px rgba(6,150,215,.4); }
@@ -65,46 +149,164 @@ html, body {
   50%       { transform: translateY(-9px); }
 }
 
-/* ── Typography ── */
-button, input, textarea, select { font-family: inherit; }
+/* ════════════════════════════════════════
+   LIGHT THEME — COMPONENT OVERRIDES
+   (Elements that use hardcoded hex in JSX
+    need these CSS overrides)
+════════════════════════════════════════ */
 
-/* ── Utility: visually hidden ── */
-.sr-only {
-  position: absolute; width: 1px; height: 1px;
-  padding: 0; margin: -1px; overflow: hidden;
-  clip: rect(0,0,0,0); border: 0;
-}
-
-/* ── Autodesk Viewer dark theme overrides ── */
-.adsk-viewing-viewer {
-  font-family: 'Inter', sans-serif !important;
-  background: var(--bg0) !important;
-}
-.adsk-viewing-viewer .adsk-toolbar {
-  background: rgba(8, 17, 31, .92) !important;
-  border-color: var(--bd) !important;
-  backdrop-filter: blur(10px);
-}
-.adsk-viewing-viewer .adsk-button {
-  color: var(--t2) !important;
-}
-.adsk-viewing-viewer .adsk-button:hover,
-.adsk-viewing-viewer .adsk-button.active {
-  color: var(--aps) !important;
-  background: rgba(6, 150, 215, .12) !important;
-}
-.adsk-viewing-viewer .docking-panel {
+/* ── Navbar ── */
+[data-theme="light"] header {
   background: var(--bg2) !important;
+  border-bottom-color: var(--bd) !important;
+  box-shadow: 0 1px 8px rgba(0,0,0,.08);
+}
+
+/* ── Sticky nav overrides ── */
+[data-theme="light"] header nav button {
+  color: var(--t3) !important;
+}
+
+/* ── Cards ── */
+[data-theme="light"] .vault-card,
+[data-theme="light"] [class*="mcard"] {
+  background: var(--card-bg) !important;
+  border-color: var(--bd) !important;
+  box-shadow: 0 2px 12px rgba(0,0,0,.07) !important;
+}
+[data-theme="light"] [class*="mcard"]:hover {
+  box-shadow: 0 12px 32px rgba(5,118,176,.14) !important;
+}
+
+/* ── Tables ── */
+[data-theme="light"] .vault-table-wrap {
+  background: var(--card-bg) !important;
   border-color: var(--bd) !important;
 }
-.adsk-viewing-viewer .docking-panel-title-bar {
-  background: var(--bg1) !important;
+
+/* ── Admin stat cards ── */
+[data-theme="light"] .vault-stat-card {
+  background: var(--card-bg) !important;
+  border-color: var(--bd) !important;
+  box-shadow: var(--sh2) !important;
+}
+
+/* ── Inputs ── */
+[data-theme="light"] input,
+[data-theme="light"] select,
+[data-theme="light"] textarea {
+  background: var(--input-bg) !important;
+  border-color: var(--bd) !important;
   color: var(--t1) !important;
+}
+[data-theme="light"] input::placeholder,
+[data-theme="light"] textarea::placeholder {
+  color: var(--t3) !important;
+}
+
+/* ── Modal backdrop ── */
+[data-theme="light"] .vault-modal-backdrop {
+  background: var(--overlay) !important;
+}
+
+/* ── Three.js canvas containers ── */
+[data-theme="light"] .vault-canvas-wrap {
+  background: #dce8f5 !important;
+}
+
+/* ── Viewer page topbar ── */
+[data-theme="light"] .vault-viewer-bar {
+  background: var(--bg2) !important;
+  border-bottom-color: var(--bd) !important;
+}
+
+/* ── Viewer sidebar ── */
+[data-theme="light"] .vault-viewer-sidebar {
+  background: var(--bg3) !important;
+  border-left-color: var(--bd) !important;
+}
+
+/* ── Gallery welcome banner ── */
+[data-theme="light"] .vault-welcome {
+  background: linear-gradient(135deg, rgba(5,118,176,.1) 0%, rgba(0,143,130,.07) 100%) !important;
+  border-color: rgba(5,118,176,.22) !important;
+}
+
+/* ── Toast notifications ── */
+[data-theme="light"] .vault-toast {
+  box-shadow: 0 6px 20px rgba(0,0,0,.12) !important;
+}
+
+/* ── Skeleton loaders ── */
+[data-theme="light"] .vault-skeleton {
+  background: #dce8f5 !important;
+}
+@keyframes skeletonLight {
+  0%, 100% { opacity: .5; }
+  50%       { opacity: 1; }
+}
+[data-theme="light"] .vault-skeleton {
+  animation: skeletonLight 1.5s infinite !important;
+}
+
+/* ── Confirm delete modal ── */
+[data-theme="light"] .vault-confirm-modal {
+  background: var(--card-bg) !important;
+  border-color: var(--bd) !important;
+  box-shadow: 0 24px 60px rgba(0,0,0,.18) !important;
+}
+
+/* ── Upload dropzone ── */
+[data-theme="light"] .vault-dropzone {
+  background: #f4f8fc !important;
+  border-color: var(--bd2) !important;
+}
+[data-theme="light"] .vault-dropzone:hover {
+  background: rgba(5,118,176,.05) !important;
+}
+
+/* ── Format reference boxes ── */
+[data-theme="light"] .vault-fmt-ref {
+  background: #f0f8ff !important;
   border-color: var(--bd) !important;
 }
-.adsk-viewing-viewer .docking-panel-close {
+
+/* ── Pagination ── */
+[data-theme="light"] .vault-pager-btn {
+  border-color: var(--bd) !important;
   color: var(--t2) !important;
 }
-.adsk-viewing-viewer canvas {
-  background: var(--bg0) !important;
+[data-theme="light"] .vault-pager-btn:hover {
+  border-color: var(--aps) !important;
+}
+
+/* ── Login page ── */
+[data-theme="light"] .vault-login-bg {
+  background: #f0f4f8 !important;
+}
+[data-theme="light"] .vault-login-card {
+  background: var(--card-bg) !important;
+  border-color: var(--bd) !important;
+  box-shadow: 0 20px 50px rgba(0,0,0,.1) !important;
+}
+[data-theme="light"] .vault-demo-btn {
+  background: var(--bg3) !important;
+}
+
+/* ── APS Viewer dark overrides (always dark bg inside viewer) ── */
+[data-theme="light"] .adsk-viewing-viewer {
+  background: #1a2740 !important;
+}
+[data-theme="light"] .adsk-viewing-viewer .adsk-toolbar {
+  background: rgba(15,25,45,.92) !important;
+}
+
+/* ── Scrollbar in light mode ── */
+[data-theme="light"] ::-webkit-scrollbar-track { background: var(--bg1); }
+[data-theme="light"] ::-webkit-scrollbar-thumb { background: var(--aps); }
+
+/* ── Focus rings ── */
+[data-theme="light"] *:focus-visible {
+  outline: 2px solid var(--aps);
+  outline-offset: 2px;
 }

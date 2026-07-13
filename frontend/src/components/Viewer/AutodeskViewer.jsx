@@ -276,7 +276,7 @@ function ThreeViewer({ fileUrl, fileFormat, modelName }) {
   }, [fileUrl, fileFormat])
 
   return (
-    <div style={{ width: '100%', height: '100%', position: 'relative', background: '#08111f' }}>
+    <div style={{ width: '100%', height: '100%', position: 'relative', background: 'var(--bg0)' }}>
       <div
         ref={mountRef}
         style={{ width: '100%', height: '100%', cursor: 'grab', display: status === 'error' ? 'none' : 'block' }}
@@ -436,7 +436,7 @@ function APSCloudViewer({ urn, accessToken, modelName }) {
   }
 
   return (
-    <div style={{ width: '100%', height: '100%', position: 'relative', background: '#08111f' }}>
+    <div style={{ width: '100%', height: '100%', position: 'relative', background: 'var(--bg0)' }}>
       <div
         ref={domRef}
         style={{ width: '100%', height: '100%', display: status === 'ready' ? 'block' : 'none' }}
@@ -535,7 +535,7 @@ const S = {
   overlay: {
     position: 'absolute', inset: 0,
     display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-    background: '#08111f', zIndex: 10,
+    background: 'var(--bg0)', zIndex: 10,
   },
   loadTitle: { fontSize: 15, fontWeight: 600, color: '#ddeeff', marginBottom: 6 },
   loadSub:   { fontSize: 12, color: '#2d5070', marginBottom: 16 },

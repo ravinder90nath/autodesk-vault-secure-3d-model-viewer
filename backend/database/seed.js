@@ -11,8 +11,8 @@ async function seed() {
   await testConnection();
 
   const users = [
-    { username: 'admin',  password: 'admin123',  name: 'Alex Admin',  role: 'admin'  },
-    { username: 'viewer', password: 'viewer123', name: 'Val Viewer', role: 'viewer' },
+    { username: 'admin',  password: 'admin123',  name: 'Ravinder Nath',  role: 'admin'  },
+    { username: 'viewer', password: 'viewer123', name: 'Ravi', role: 'viewer' },
   ];
 
   for (const u of users) {
